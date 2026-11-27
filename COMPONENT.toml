@@ -1,0 +1,6 @@
+[component]
+name = "SigmaOS-dbeaver"
+description = "DBeaver connection config reader and writer in Rust"
+category = "data-science"
+license = "GPL-3.0-or-later"
+language = "rust"
