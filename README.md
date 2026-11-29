@@ -12,6 +12,22 @@ cargo test
 
 GPL-3.0-or-later
 
+
+## Commands
+
+```sh
+usage: sigmaos-dbeaver <command> [args]
+commands:
+  add <name> <driver> <host> <database> <user> [port] [readonly]
+  remove <name>
+  list
+  get <name>
+  by-driver <driver>             postgresql|mysql|sqlite|mongodb|redis
+  dsn <name>                     JDBC-style DSN
+```
+
+Run `sigmaos-dbeaver --help` (or with no arguments) for usage.
+
 ## See Also
 
 Related SigmaOS **data-science** repositories:
