@@ -159,4 +159,83 @@ mod tests {
         assert_eq!(pg_conns.len(), 1);
         assert_eq!(pg_conns[0].name, "pg1");
     }
+
+    #[test]
+    fn test_empty_connection_name_rejected() {
+        // Arrange / Act
+        let result = DBeaverConnection::new("  ", DbDriver::PostgreSQL, "host", "db", "user");
+
+        // Assert
+        assert_eq!(result, Err(DBeaverError::EmptyName));
+    }
+
+    #[test]
+    fn test_connection_not_found() {
+        // Arrange
+        let ws = DBeaverWorkspace::new();
+
+        // Act
+        let result = ws.get_connection("nonexistent");
+
+        // Assert
+        assert_eq!(result, Err(DBeaverError::NotFound("nonexistent".to_string())));
+    }
+
+    #[test]
+    fn test_unsupported_driver() {
+        // Arrange / Act
+        let result = DbDriver::from_str("oracle");
+
+        // Assert
+        assert_eq!(result, Err(DBeaverError::UnsupportedDriver("oracle".to_string())));
+    }
+
+    #[test]
+    fn test_driver_default_ports() {
+        // Arrange / Act / Assert
+        assert_eq!(DbDriver::PostgreSQL.default_port(), 5432);
+        assert_eq!(DbDriver::MySQL.default_port(), 3306);
+        assert_eq!(DbDriver::SQLite.default_port(), 0);
+        assert_eq!(DbDriver::MongoDB.default_port(), 27017);
+        assert_eq!(DbDriver::Redis.default_port(), 6379);
+    }
+
+    #[test]
+    fn test_driver_from_str_aliases() {
+        // Arrange / Act / Assert
+        assert_eq!(DbDriver::from_str("postgres"), Ok(DbDriver::PostgreSQL));
+        assert_eq!(DbDriver::from_str("postgresql"), Ok(DbDriver::PostgreSQL));
+        assert_eq!(DbDriver::from_str("mysql"), Ok(DbDriver::MySQL));
+        assert_eq!(DbDriver::from_str("mongo"), Ok(DbDriver::MongoDB));
+    }
+
+    #[test]
+    fn test_connection_properties() {
+        // Arrange
+        let mut conn = DBeaverConnection::new("test", DbDriver::PostgreSQL, "host", "db", "user").unwrap();
+        conn.properties.insert("ssl".to_string(), "true".to_string());
+        conn.read_only = true;
+
+        // Assert
+        assert_eq!(conn.properties.get("ssl"), Some(&"true".to_string()));
+        assert!(conn.read_only);
+    }
+
+    #[test]
+    fn test_multiple_drivers_filtering() {
+        // Arrange
+        let mut ws = DBeaverWorkspace::new();
+        ws.add_connection(DBeaverConnection::new("pg1", DbDriver::PostgreSQL, "pg1.local", "db1", "u").unwrap()).unwrap();
+        ws.add_connection(DBeaverConnection::new("pg2", DbDriver::PostgreSQL, "pg2.local", "db2", "u").unwrap()).unwrap();
+        ws.add_connection(DBeaverConnection::new("my1", DbDriver::MySQL, "mysql.local", "db3", "u").unwrap()).unwrap();
+        ws.add_connection(DBeaverConnection::new("sqlite1", DbDriver::SQLite, "file.db", "db4", "u").unwrap()).unwrap();
+
+        // Act
+        let pg_conns = ws.connections_by_driver(DbDriver::PostgreSQL);
+        let mysql_conns = ws.connections_by_driver(DbDriver::MySQL);
+
+        // Assert
+        assert_eq!(pg_conns.len(), 2);
+        assert_eq!(mysql_conns.len(), 1);
+    }
 }
