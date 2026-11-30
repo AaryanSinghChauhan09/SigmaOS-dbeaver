@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -94,7 +94,9 @@ pub struct DBeaverWorkspace {
 }
 
 impl DBeaverWorkspace {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn add_connection(&mut self, conn: DBeaverConnection) -> Result<(), DBeaverError> {
         if self.connections.contains_key(&conn.name) {
@@ -105,11 +107,16 @@ impl DBeaverWorkspace {
     }
 
     pub fn get_connection(&self, name: &str) -> Result<&DBeaverConnection, DBeaverError> {
-        self.connections.get(name).ok_or_else(|| DBeaverError::NotFound(name.to_string()))
+        self.connections
+            .get(name)
+            .ok_or_else(|| DBeaverError::NotFound(name.to_string()))
     }
 
     pub fn connections_by_driver(&self, driver: DbDriver) -> Vec<&DBeaverConnection> {
-        self.connections.values().filter(|c| c.driver == driver).collect()
+        self.connections
+            .values()
+            .filter(|c| c.driver == driver)
+            .collect()
     }
 }
 
@@ -121,7 +128,14 @@ mod tests {
     fn test_add_and_lookup_connection_aaa() {
         // Arrange
         let mut ws = DBeaverWorkspace::new();
-        let conn = DBeaverConnection::new("analytics-pg", DbDriver::PostgreSQL, "db.local", "analytics", "admin").unwrap();
+        let conn = DBeaverConnection::new(
+            "analytics-pg",
+            DbDriver::PostgreSQL,
+            "db.local",
+            "analytics",
+            "admin",
+        )
+        .unwrap();
         ws.add_connection(conn).unwrap();
 
         // Act
@@ -136,21 +150,35 @@ mod tests {
     fn test_duplicate_connection_rejected_aaa() {
         // Arrange
         let mut ws = DBeaverWorkspace::new();
-        ws.add_connection(DBeaverConnection::new("mydb", DbDriver::MySQL, "mysql.local", "app", "root").unwrap()).unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("mydb", DbDriver::MySQL, "mysql.local", "app", "root").unwrap(),
+        )
+        .unwrap();
 
         // Act
-        let result = ws.add_connection(DBeaverConnection::new("mydb", DbDriver::MySQL, "mysql.local", "app2", "root").unwrap());
+        let result = ws.add_connection(
+            DBeaverConnection::new("mydb", DbDriver::MySQL, "mysql.local", "app2", "root").unwrap(),
+        );
 
         // Assert
-        assert_eq!(result, Err(DBeaverError::DuplicateConnection("mydb".to_string())));
+        assert_eq!(
+            result,
+            Err(DBeaverError::DuplicateConnection("mydb".to_string()))
+        );
     }
 
     #[test]
     fn test_filter_by_driver_aaa() {
         // Arrange
         let mut ws = DBeaverWorkspace::new();
-        ws.add_connection(DBeaverConnection::new("pg1", DbDriver::PostgreSQL, "pg.local", "db1", "u").unwrap()).unwrap();
-        ws.add_connection(DBeaverConnection::new("mongo1", DbDriver::MongoDB, "mongo.local", "db2", "u").unwrap()).unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("pg1", DbDriver::PostgreSQL, "pg.local", "db1", "u").unwrap(),
+        )
+        .unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("mongo1", DbDriver::MongoDB, "mongo.local", "db2", "u").unwrap(),
+        )
+        .unwrap();
 
         // Act
         let pg_conns = ws.connections_by_driver(DbDriver::PostgreSQL);
@@ -178,7 +206,10 @@ mod tests {
         let result = ws.get_connection("nonexistent");
 
         // Assert
-        assert_eq!(result, Err(DBeaverError::NotFound("nonexistent".to_string())));
+        assert_eq!(
+            result,
+            Err(DBeaverError::NotFound("nonexistent".to_string()))
+        );
     }
 
     #[test]
@@ -187,7 +218,10 @@ mod tests {
         let result = DbDriver::from_str("oracle");
 
         // Assert
-        assert_eq!(result, Err(DBeaverError::UnsupportedDriver("oracle".to_string())));
+        assert_eq!(
+            result,
+            Err(DBeaverError::UnsupportedDriver("oracle".to_string()))
+        );
     }
 
     #[test]
@@ -212,8 +246,10 @@ mod tests {
     #[test]
     fn test_connection_properties() {
         // Arrange
-        let mut conn = DBeaverConnection::new("test", DbDriver::PostgreSQL, "host", "db", "user").unwrap();
-        conn.properties.insert("ssl".to_string(), "true".to_string());
+        let mut conn =
+            DBeaverConnection::new("test", DbDriver::PostgreSQL, "host", "db", "user").unwrap();
+        conn.properties
+            .insert("ssl".to_string(), "true".to_string());
         conn.read_only = true;
 
         // Assert
@@ -225,10 +261,22 @@ mod tests {
     fn test_multiple_drivers_filtering() {
         // Arrange
         let mut ws = DBeaverWorkspace::new();
-        ws.add_connection(DBeaverConnection::new("pg1", DbDriver::PostgreSQL, "pg1.local", "db1", "u").unwrap()).unwrap();
-        ws.add_connection(DBeaverConnection::new("pg2", DbDriver::PostgreSQL, "pg2.local", "db2", "u").unwrap()).unwrap();
-        ws.add_connection(DBeaverConnection::new("my1", DbDriver::MySQL, "mysql.local", "db3", "u").unwrap()).unwrap();
-        ws.add_connection(DBeaverConnection::new("sqlite1", DbDriver::SQLite, "file.db", "db4", "u").unwrap()).unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("pg1", DbDriver::PostgreSQL, "pg1.local", "db1", "u").unwrap(),
+        )
+        .unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("pg2", DbDriver::PostgreSQL, "pg2.local", "db2", "u").unwrap(),
+        )
+        .unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("my1", DbDriver::MySQL, "mysql.local", "db3", "u").unwrap(),
+        )
+        .unwrap();
+        ws.add_connection(
+            DBeaverConnection::new("sqlite1", DbDriver::SQLite, "file.db", "db4", "u").unwrap(),
+        )
+        .unwrap();
 
         // Act
         let pg_conns = ws.connections_by_driver(DbDriver::PostgreSQL);

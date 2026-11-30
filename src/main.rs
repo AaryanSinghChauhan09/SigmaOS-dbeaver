@@ -3,8 +3,8 @@
 //! Backed by `sigmaos_dbeaver::{DbDriver, DBeaverConnection, DBeaverWorkspace}`.
 //! Connections persist as JSON under `$XDG_STATE_HOME/sigmaos/dbeaver.json`.
 
-use sigmaos_dbeaver::{DbDriver, DBeaverConnection, DBeaverWorkspace};
 use serde::{Deserialize, Serialize};
+use sigmaos_dbeaver::{DBeaverConnection, DBeaverWorkspace, DbDriver};
 use std::env;
 use std::fs;
 use std::path::PathBuf;
@@ -19,7 +19,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -78,12 +80,22 @@ fn main() {
                 if args.len() < 6 {
                     return Err("usage: sigmaos-dbeaver add <name> <driver> <host> <database> <user> [port] [readonly]".into());
                 }
-                let mut c = DBeaverConnection::new(&args[1], parse_driver(&args[2])?, &args[3], &args[4], &args[5])
-                    .map_err(|e| e.to_string())?;
+                let mut c = DBeaverConnection::new(
+                    &args[1],
+                    parse_driver(&args[2])?,
+                    &args[3],
+                    &args[4],
+                    &args[5],
+                )
+                .map_err(|e| e.to_string())?;
                 if let Some(p) = args.get(6) {
                     c.port = p.parse().map_err(|_| "invalid port".to_string())?;
                 }
-                if args.get(7).map(|v| v == "readonly" || v == "ro").unwrap_or(false) {
+                if args
+                    .get(7)
+                    .map(|v| v == "readonly" || v == "ro")
+                    .unwrap_or(false)
+                {
                     c.read_only = true;
                 }
                 state.connections.retain(|x| x.name != c.name);
@@ -105,8 +117,16 @@ fn main() {
             }
             "list" => {
                 for c in &state.connections {
-                    println!("{} [{}] {}@{}:{}/{}{}", c.name, format!("{:?}", c.driver).to_lowercase(),
-                        c.username, c.host, c.port, c.database, if c.read_only { " (ro)" } else { "" });
+                    println!(
+                        "{} [{}] {}@{}:{}/{}{}",
+                        c.name,
+                        format!("{:?}", c.driver).to_lowercase(),
+                        c.username,
+                        c.host,
+                        c.port,
+                        c.database,
+                        if c.read_only { " (ro)" } else { "" }
+                    );
                 }
                 if state.connections.is_empty() {
                     println!("(no connections)");
@@ -132,7 +152,10 @@ fn main() {
                 }
                 let w = workspace(&state);
                 for c in w.connections_by_driver(parse_driver(&args[1])?) {
-                    println!("{} — {}@{}:{}/{}", c.name, c.username, c.host, c.port, c.database);
+                    println!(
+                        "{} — {}@{}:{}/{}",
+                        c.name, c.username, c.host, c.port, c.database
+                    );
                 }
             }
             "dsn" => {
@@ -148,7 +171,10 @@ fn main() {
                     DbDriver::MongoDB => "mongodb",
                     DbDriver::Redis => "redis",
                 };
-                println!("{proto}://{}:{}@{}:{}/{}", c.username, "***", c.host, c.port, c.database);
+                println!(
+                    "{proto}://{}:{}@{}:{}/{}",
+                    c.username, "***", c.host, c.port, c.database
+                );
             }
             other => return Err(format!("unknown command: {other}")),
         }
