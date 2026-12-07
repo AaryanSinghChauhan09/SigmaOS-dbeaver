@@ -9,6 +9,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process::exit;
+use std::str::FromStr;
 
 #[derive(Serialize, Deserialize, Default)]
 struct State {
@@ -172,8 +173,8 @@ fn main() {
                     DbDriver::Redis => "redis",
                 };
                 println!(
-                    "{proto}://{}:{}@{}:{}/{}",
-                    c.username, "***", c.host, c.port, c.database
+                    "{proto}://{}:***@{}:{}/{}",
+                    c.username, c.host, c.port, c.database
                 );
             }
             other => return Err(format!("unknown command: {other}")),

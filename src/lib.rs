@@ -26,8 +26,10 @@ pub enum DbDriver {
     Redis,
 }
 
-impl DbDriver {
-    pub fn from_str(s: &str) -> Result<Self, DBeaverError> {
+impl std::str::FromStr for DbDriver {
+    type Err = DBeaverError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
             "postgresql" | "postgres" => Ok(Self::PostgreSQL),
             "mysql" => Ok(Self::MySQL),
@@ -37,7 +39,9 @@ impl DbDriver {
             other => Err(DBeaverError::UnsupportedDriver(other.to_string())),
         }
     }
+}
 
+impl DbDriver {
     pub fn default_port(self) -> u16 {
         match self {
             Self::PostgreSQL => 5432,
@@ -123,6 +127,7 @@ impl DBeaverWorkspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
 
     #[test]
     fn test_add_and_lookup_connection_aaa() {
