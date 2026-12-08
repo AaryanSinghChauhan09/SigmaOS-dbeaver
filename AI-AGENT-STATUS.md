@@ -11,8 +11,8 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 2 source file(s), ~488 LOC
 - **Language:** rust · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** ci: include default branch in workflow triggers (35 hours ago)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs: add AI-AGENT-STATUS.md (generated working/connection status + agent rules) (5 minutes ago)
+- **Working tree:** clean
 
 ## Connection status
 
