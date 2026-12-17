@@ -16,3 +16,7 @@ DBeaver connection config reader and writer in Rust.
 
 ## Testing
 Run: cargo test
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-dbeaver-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
