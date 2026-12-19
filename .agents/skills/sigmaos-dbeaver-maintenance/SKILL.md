@@ -1,6 +1,6 @@
 ---
 name: sigmaos-dbeaver-maintenance
-description: Maintain SigmaOS-dbeaver (system): DBeaver connection config reader and writer in Rust
+description: "Maintain SigmaOS-dbeaver (system): DBeaver connection config reader and writer in Rust"
 ---
 
 # SigmaOS-dbeaver Maintenance & Parity Skill
