@@ -4,7 +4,7 @@ DBeaver connection config reader and writer in Rust
 
 ## Overview
 
-`SigmaOS-dbeaver` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-dbeaver` — DBeaver connection config reader and writer in Rust. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
