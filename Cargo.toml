@@ -3,7 +3,7 @@ name = "sigmaos-dbeaver"
 version = "0.1.0"
 edition = "2021"
 authors = ["SigmaOS Project"]
-description = "DBeaver connection config reader/writer in Rust"
+description = "DBeaver connection config reader and writer in Rust"
 license = "GPL-3.0-or-later"
 readme = "README.md"
 
