@@ -6,7 +6,7 @@ DBeaver connection config reader and writer in Rust
 
 SigmaOS-dbeaver is a SigmaOS component. **Language:** rust · **Category:** data-science
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-dbeaver`
 
 **Depends on:** (none)
 
