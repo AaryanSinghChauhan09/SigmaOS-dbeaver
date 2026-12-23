@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-dbeaver` code, tests, manifests, or d
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Not declared in COMPONENT.toml |
-| **Provides** | None declared |
+| **Provides** | "sigmaos-dbeaver" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
